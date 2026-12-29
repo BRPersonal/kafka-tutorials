@@ -12,7 +12,7 @@
         <appender-ref ref="KAFKA"/>
     </logger>
 
-    <logger name="org.kafkainaction" level="DEBUG" additivity="false">
+    <logger name="com.clearhead" level="DEBUG" additivity="false">
         <appender-ref ref="KAFKA"/>
     </logger>
 

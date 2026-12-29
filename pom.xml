@@ -44,7 +44,7 @@
                 Bundles the classes and all dependencies into a single jar
                 (*-jar-with-dependencies.jar), so the app can run without Maven.
                 No main class is set in the manifest, so run it by naming the class:
-                  java -cp target/kafka-hello-world-1.0.0-SNAPSHOT-jar-with-dependencies.jar org.kafkainaction.consumer.HelloWorldConsumer
+                  java -cp target/kafka-hello-world-1.0.0-SNAPSHOT-jar-with-dependencies.jar com.clearhead.chap2.consumer.HelloWorldConsumer
                 Not needed if you only run through "mvn exec:java".
             -->
             <plugin>

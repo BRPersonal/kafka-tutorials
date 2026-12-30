@@ -59,6 +59,7 @@ kaProperties.put("auto.offset.reset", "earliest");
 But this has no effect once the group has a committed offset.
 
 ## STEP-4
+Run Producer and Consumer in separate terminals
 
 ```bash
 mvn clean package

@@ -5,8 +5,13 @@ import org.apache.kafka.clients.producer.Producer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 
 import java.util.Properties;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 
 public class HelloWorldProducer {
+
+  final static Logger log = LoggerFactory.getLogger(HelloWorldProducer.class);
 
   public static void main(String[] args) {
 
@@ -33,9 +38,11 @@ public class HelloWorldProducer {
       producer.send(producerRecord, (metadata, exception) -> {
             if (exception != null) {
               exception.printStackTrace();
+            } else {
+              log.debug("{} sent successfully",message);
             }
-      });       //<6>
-      producer.close();   //<7> this is not necassary it will be auto closed
+      });
+
     }
   }
 }

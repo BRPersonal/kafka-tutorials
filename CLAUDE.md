@@ -25,9 +25,9 @@ docker exec broker1 kafka-topics --create --bootstrap-server broker1:29092 \
 # Build
 mvn clean package
 
-# Run: start the consumer first, then the producer in another terminal
-mvn exec:java -Dexec.mainClass="com.clearhead.chap2.consumer.HelloWorldConsumer"
+# Run
 mvn exec:java -Dexec.mainClass="com.clearhead.chap2.producer.HelloWorldProducer" -Dexec.args="'some message'"
+mvn exec:java -Dexec.mainClass="com.clearhead.chap2.consumer.HelloWorldConsumer"
 ```
 
 There are no tests or linter configured.
@@ -47,4 +47,4 @@ Each broker has two listeners, and the right one depends on where the client run
 
 The apps are standalone `main` classes with connection settings and topic names hardcoded in `Properties`. The producer and consumer are linked only by the topic name, and use `String` serializers, so Schema Registry and ksqlDB are not used by the code yet.
 
-The consumer group `kinaction_helloconsumer` leaves `auto.offset.reset` at the default (`latest`). On a fresh cluster it sees only messages produced after it has joined, which is why it is started first.
+The consumer sets `auto.offset.reset` to `earliest`, so when its group `kinaction_helloconsumer` has no committed offset (as on a fresh cluster) it reads everything already in the topic, and the producer can run first. Once offsets are committed, it resumes from them and the setting has no effect.

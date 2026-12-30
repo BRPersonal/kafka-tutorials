@@ -24,7 +24,13 @@ public class HelloWorldConsumer {
     Properties kaProperties = new Properties();  //<1>
     kaProperties.put("bootstrap.servers",
               "localhost:9092,localhost:9093,localhost:9094");
+
     kaProperties.put("group.id", "kinaction_helloconsumer");
+
+    /// we want a new consumer group to read everything already in the topic
+    /// this has no effect once the group has a committed offset
+    kaProperties.put("auto.offset.reset", "earliest");
+
     kaProperties.put("enable.auto.commit", "true");
     kaProperties.put("auto.commit.interval.ms", "1000");
     kaProperties.put("key.deserializer",

@@ -59,6 +59,7 @@ kaProperties.put("auto.offset.reset", "earliest");
 But this has no effect once the group has a committed offset.
 
 ## STEP-4
+
 Run Producer and Consumer in separate terminals
 
 ```bash
@@ -71,4 +72,29 @@ mvn exec:java -Dexec.mainClass="com.clearhead.chap2.consumer.HelloWorldConsumer"
 
 ```bash
 docker-compose down -v
+```
+
+## chapter-3 notes
+
+We use Apache Avro and confluent avro serializer/deserializer in this demo
+which enables us to send and receive json compliant to
+a schema
+
+create the topic
+
+```bash
+docker exec broker1 kafka-topics \
+  --create \
+  --bootstrap-server broker1:29092 \
+  --topic kinaction_schematest \
+  --partitions 3 \
+  --replication-factor 3
+```
+
+Run Producer and Consumer in separate terminals
+
+```bash
+mvn clean package
+mvn exec:java -Dexec.mainClass="com.clearhead.chap3.producer.HelloWorldProducer" -Dexec.args="'Check this out' minor"
+mvn exec:java -Dexec.mainClass="com.clearhead.chap3.consumer.HelloWorldConsumer"
 ```

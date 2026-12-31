@@ -16,7 +16,7 @@
         <appender-ref ref="KAFKA"/>
     </logger>
 
-    <root level="INFO">
+    <root level="WARN">
         <appender-ref ref="KAFKA"/>
     </root>
 </configuration>

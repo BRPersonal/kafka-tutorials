@@ -157,14 +157,14 @@ printf 'First alert\nSecond alert\n' >> connect-data/alert.txt
 Make sure the brokers are running first.
 
 ```bash
-docker-compose -f docker-compose-connect.yaml up -d
+docker-compose -f docker-compose-connect-file.yaml up -d
 ```
 
 Both compose files are in the same folder, so Compose gives them the same project
 name and network, and `connect` can reach `broker1:29092`. Compose may warn about
 orphan containers (the brokers etc.).Ignore them. Do not add `--remove-orphans`, it removes them.
 
-Note on docker-compose-connect.yaml\
+Note on docker-compose-connect-file.yaml\
 The bind mount makes the host’s connect-data/alert.txt visible to Connect as /data/alert.txt;
 without it, Connect cannot read the file you edit.
 
@@ -189,7 +189,7 @@ echo 'Third alert' >> connect-data/alert.txt
 Do this before taking down the brokers.
 
 ```bash
-docker-compose -f docker-compose-connect.yaml down -v
+docker-compose -f docker-compose-connect-file.yaml down -v
 ```
 
 The read position is kept in `/tmp` inside the container, so after `down` and `up`
@@ -209,7 +209,7 @@ topics=kinaction_alert_connect
 Note that A source connector writes to one topic, while a sink can read from several topics, 
 so the two files use different keys.
 
-In docker-compose-connect.yaml add 3rd argument to Connector
+In docker-compose-connect-file.yaml add 3rd argument to Connector
 passing the sink properties file. This tells connector to 
 read from the topic and write to target
 

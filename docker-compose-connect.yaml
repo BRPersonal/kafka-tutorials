@@ -1,0 +1,14 @@
+services:
+  connect:
+    image: confluentinc/cp-kafka-connect:7.9.0
+    volumes:
+      - ./connect-standalone.properties:/etc/kafka/connect-standalone.properties:ro
+      - ./alert-source.properties:/etc/kafka/alert-source.properties:ro
+      - ./connect-data:/data
+    command:
+      - bash
+      - -c
+      - |
+        exec /usr/bin/connect-standalone \
+          /etc/kafka/connect-standalone.properties \
+          /etc/kafka/alert-source.properties

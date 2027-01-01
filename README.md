@@ -6,6 +6,9 @@ go to project folder and execute these commands
 
 ## STEP-1
 
+-v option removes volumes. U will lose topics,offsets etc.
+You can drop the option if you dont want to loose
+
 ```bash
 docker-compose down -v
 docker-compose up -d
@@ -98,3 +101,93 @@ mvn clean package
 mvn exec:java -Dexec.mainClass="com.clearhead.chap3.producer.HelloWorldProducer" -Dexec.args="'Check this out' minor"
 mvn exec:java -Dexec.mainClass="com.clearhead.chap3.consumer.HelloWorldConsumer"
 ```
+
+## Testing Kafka Connect
+
+Kafka Connect is part of Apache Kafka. Apache Kafka also ships simple file source
+and sink connectors that we can use for learning. They are examples, not meant for
+production. Since Kafka 3.2 they are not on the classpath by default, so `plugin.path`
+must point to them. For other systems (databases, object stores etc.) we add connector
+plugins from elsewhere, for example Debezium, Confluent Hub or other vendors. Check
+the licence of each one.
+
+### Create the topic
+
+```bash
+docker exec broker1 kafka-topics \
+  --create \
+  --bootstrap-server broker1:29092 \
+  --topic kinaction_alert_connect \
+  --partitions 3 \
+  --replication-factor 3
+```
+
+### Configuration files
+
+`connect-standalone.properties` (worker settings)
+
+```properties
+bootstrap.servers=broker1:29092,broker2:29093,broker3:29094
+key.converter=org.apache.kafka.connect.storage.StringConverter
+value.converter=org.apache.kafka.connect.storage.StringConverter
+offset.storage.file.filename=/tmp/connect.offsets
+offset.flush.interval.ms=1000
+plugin.path=/usr/share/filestream-connectors
+```
+
+`alert-source.properties` (connector settings)
+
+```properties
+name=alert-source
+connector.class=org.apache.kafka.connect.file.FileStreamSourceConnector
+tasks.max=1
+file=/data/alert.txt
+topic=kinaction_alert_connect
+```
+
+Input file
+
+```bash
+mkdir -p connect-data
+printf 'First alert\nSecond alert\n' >> connect-data/alert.txt
+```
+
+### Start the connector
+
+Make sure the brokers are running first.
+
+```bash
+docker-compose -f docker-compose-connect.yaml up -d
+docker-compose -f docker-compose-connect.yaml logs -f connect
+```
+
+Both compose files are in the same folder, so Compose gives them the same project
+name and network, and `connect` can reach `broker1:29092`. Compose may warn about
+orphan containers (the brokers etc.). Do not add `--remove-orphans`, it removes them.
+
+### Verify
+
+```bash
+docker exec broker1 kafka-console-consumer \
+  --bootstrap-server broker1:29092 \
+  --topic kinaction_alert_connect \
+  --from-beginning
+```
+
+Add a line to the file while the consumer is running and it should show up.
+A line is sent only once it ends with a newline.
+
+```bash
+echo 'Third alert' >> connect-data/alert.txt
+```
+
+### Stop the connector
+
+Do this before taking down the brokers.
+
+```bash
+docker-compose -f docker-compose-connect.yaml down
+```
+
+The read position is kept in `/tmp` inside the container, so after `down` and `up`
+the whole file is sent again.

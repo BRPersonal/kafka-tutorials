@@ -145,7 +145,7 @@ file=/data/alert.txt
 topic=kinaction_alert_connect
 ```
 
-Input file
+Create sample Input file
 
 ```bash
 mkdir -p connect-data
@@ -164,6 +164,10 @@ docker-compose -f docker-compose-connect.yaml logs -f connect
 Both compose files are in the same folder, so Compose gives them the same project
 name and network, and `connect` can reach `broker1:29092`. Compose may warn about
 orphan containers (the brokers etc.). Do not add `--remove-orphans`, it removes them.
+
+Note on docker-compose-connect.yaml
+The bind mount makes the host’s connect-data/alert.txt visible to Connect as /data/alert.txt;
+without it, Connect cannot read the file you edit.
 
 ### Verify
 

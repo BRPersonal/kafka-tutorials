@@ -30,3 +30,4 @@ target/
 !.env.example
 
 .idea/
+connect-data/

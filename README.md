@@ -209,5 +209,9 @@ topics=kinaction_alert_connect
 Note that A source connector writes to one topic, while a sink can read from several topics, 
 so the two files use different keys.
 
-If you are running sink connector, then there is no read to start consumer to
+In docker-compose-connect.yaml add 3rd argument to Connector
+passing the sink properties file. This tells connector to 
+read from the topic and write to target
+
+If you are running sink connector, then there is no need to start consumer to
 check the topic messages. They all will automatically appear in sink text file

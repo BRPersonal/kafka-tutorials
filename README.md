@@ -165,7 +165,7 @@ Both compose files are in the same folder, so Compose gives them the same projec
 name and network, and `connect` can reach `broker1:29092`. Compose may warn about
 orphan containers (the brokers etc.). Do not add `--remove-orphans`, it removes them.
 
-Note on docker-compose-connect.yaml
+Note on docker-compose-connect.yaml\
 The bind mount makes the host’s connect-data/alert.txt visible to Connect as /data/alert.txt;
 without it, Connect cannot read the file you edit.
 

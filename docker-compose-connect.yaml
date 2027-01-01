@@ -4,6 +4,7 @@ services:
     volumes:
       - ./connect-standalone.properties:/etc/kafka/connect-standalone.properties:ro
       - ./alert-source.properties:/etc/kafka/alert-source.properties:ro
+      - ./alert-sink.properties:/etc/kafka/alert-sink.properties:ro
       - ./connect-data:/data
     command:
       - bash
@@ -11,4 +12,5 @@ services:
       - |
         exec /usr/bin/connect-standalone \
           /etc/kafka/connect-standalone.properties \
-          /etc/kafka/alert-source.properties
+          /etc/kafka/alert-source.properties \
+          /etc/kafka/alert-sink.properties

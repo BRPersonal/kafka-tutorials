@@ -158,12 +158,11 @@ Make sure the brokers are running first.
 
 ```bash
 docker-compose -f docker-compose-connect.yaml up -d
-docker-compose -f docker-compose-connect.yaml logs -f connect
 ```
 
 Both compose files are in the same folder, so Compose gives them the same project
 name and network, and `connect` can reach `broker1:29092`. Compose may warn about
-orphan containers (the brokers etc.). Do not add `--remove-orphans`, it removes them.
+orphan containers (the brokers etc.).Ignore them. Do not add `--remove-orphans`, it removes them.
 
 Note on docker-compose-connect.yaml\
 The bind mount makes the host’s connect-data/alert.txt visible to Connect as /data/alert.txt;
@@ -190,8 +189,25 @@ echo 'Third alert' >> connect-data/alert.txt
 Do this before taking down the brokers.
 
 ```bash
-docker-compose -f docker-compose-connect.yaml down
+docker-compose -f docker-compose-connect.yaml down -v
 ```
 
 The read position is kept in `/tmp` inside the container, so after `down` and `up`
 the whole file is sent again.
+
+Let us add sink connector as well
+alert-sink.properties
+
+```properties
+name=alert-sink
+connector.class=org.apache.kafka.connect.file.FileStreamSinkConnector
+tasks.max=1
+file=/data/alert-sink.txt
+topics=kinaction_alert_connect
+```
+
+Note that A source connector writes to one topic, while a sink can read from several topics, 
+so the two files use different keys.
+
+If you are running sink connector, then there is no read to start consumer to
+check the topic messages. They all will automatically appear in sink text file

@@ -124,6 +124,8 @@ must point to them. For other systems (databases, object stores etc.) we add con
 plugins from elsewhere, for example Debezium, Confluent Hub or other vendors. Check
 the licence of each one.
 
+## Testing File-to-File sync
+
 ### Create the topic
 
 ```bash
@@ -229,3 +231,125 @@ read from the topic and write to target
 If you are running sink connector, then there is no need to start consumer to
 check the topic messages. They all will automatically appear in sink text file
 
+## Testing Database-to-File sync
+
+A JDBC source connector reads the `invoices` table of a SQLite database into a topic,
+and a file sink connector writes that topic to `connect-data/invoices.txt`.
+Make sure the brokers are running first.
+
+### Create the topic
+
+```bash
+docker exec broker1 kafka-topics \
+  --create \
+  --bootstrap-server broker1:29092 \
+  --topic kinaction-test-sqlite-jdbc-invoices \
+  --partitions 3 \
+  --replication-factor 3
+```
+
+### Create the sample database
+
+`connect-data/` is not in Git, so create the database if you don't have it.
+
+```bash
+mkdir -p connect-data
+sqlite3 connect-data/kafkatest.db <<'SQL'
+CREATE TABLE IF NOT EXISTS invoices(
+   id INT PRIMARY KEY     NOT NULL,
+   title          TEXT    NOT NULL,
+   details        CHAR(50),
+   billedamt      REAL,
+   modified       TIMESTAMP DEFAULT (STRFTIME('%s', 'now')) NOT NULL
+);
+INSERT OR IGNORE INTO invoices(id,title,details,billedamt) VALUES (1,'book','Franz Kafka',500.0);
+SQL
+```
+
+### Configuration files
+
+`connect-standalone-db.properties` (worker settings)
+
+```properties
+bootstrap.servers=broker1:29092,broker2:29093,broker3:29094
+key.converter=org.apache.kafka.connect.storage.StringConverter
+value.converter=org.apache.kafka.connect.storage.StringConverter
+offset.storage.file.filename=/tmp/connect.offsets
+offset.flush.interval.ms=1000
+plugin.path=/usr/share/filestream-connectors,/usr/share/confluent-hub-components
+```
+
+`kafkatest-sqlite.properties` (source connector settings)
+
+```properties
+name=kinaction-test-source-sqlite-jdbc-invoice
+connector.class=io.confluent.connect.jdbc.JdbcSourceConnector
+tasks.max=1
+connection.url=jdbc:sqlite:/data/kafkatest.db
+mode=incrementing
+incrementing.column.name=id
+topic.prefix=kinaction-test-sqlite-jdbc-
+table.whitelist=invoices
+```
+
+The topic name is `topic.prefix` followed by the table name.
+
+`invoice-sink.properties` (sink connector settings)
+
+```properties
+name=invoice-file-sink
+connector.class=org.apache.kafka.connect.file.FileStreamSinkConnector
+tasks.max=1
+topics=kinaction-test-sqlite-jdbc-invoices
+file=/data/invoices.txt
+```
+
+### Start the connector
+
+```bash
+docker-compose -f docker-compose-connect-db.yaml up -d
+```
+
+The first start needs internet access: it downloads the JDBC connector plugin
+(Confluent Community License) into `connect-plugins/`. Later starts reuse it.
+
+`plugin.path` needs both folders: one for the file sink and one for the downloaded
+JDBC connector.
+
+### Verify
+
+```bash
+cat connect-data/invoices.txt
+```
+
+There should be a line starting with `Struct{id=1,title=book,`. Add a row and it should
+show up in the file within a few seconds.
+
+```bash
+sqlite3 connect-data/kafkatest.db \
+  "INSERT INTO invoices(id,title,details,billedamt) VALUES (2,'pen','blue ink',20.0);"
+```
+
+`mode=incrementing` picks up only rows with a higher `id`. Updates and deletes are
+not picked up.
+
+### Known bug: wrong `modified` dates
+
+The `modified` column shows 1970 dates in `invoices.txt`, for example
+`modified=1970-01-21 19:40:00.646`. The database stores epoch seconds, but they are read
+as milliseconds. The other columns are correct, and `mode=incrementing` does not use
+`modified`. Do not use `mode=timestamp` on this column until this is fixed.
+
+Possible fix (not tried): select `modified * 1000` through a custom `query` in
+`kafkatest-sqlite.properties`.
+
+### Stop the connector
+
+Do this before taking down the brokers.
+
+```bash
+docker-compose -f docker-compose-connect-db.yaml down -v
+```
+
+The read position is kept in `/tmp` inside the container, so after `down` and `up`
+all rows are sent again.

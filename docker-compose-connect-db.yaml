@@ -1,0 +1,23 @@
+services:
+  connect-db:
+    image: confluentinc/cp-kafka-connect:7.9.0
+    volumes:
+      - ./connect-standalone-db.properties:/etc/kafka/connect-standalone.properties:ro
+      - ./kafkatest-sqlite.properties:/etc/kafka/kafkatest-sqlite.properties:ro
+      - ./invoice-sink.properties:/etc/kafka/invoice-sink.properties:ro
+      - ./connect-data:/data
+      - ./connect-plugins:/usr/share/confluent-hub-components
+    command:
+      - bash
+      - -ec
+      - |
+        if [ ! -d /usr/share/confluent-hub-components/confluentinc-kafka-connect-jdbc ]; then
+          confluent-hub install --no-prompt \
+            --component-dir /usr/share/confluent-hub-components \
+            confluentinc/kafka-connect-jdbc:10.8.4
+        fi
+
+        exec /usr/bin/connect-standalone \
+          /etc/kafka/connect-standalone.properties \
+          /etc/kafka/kafkatest-sqlite.properties \
+          /etc/kafka/invoice-sink.properties

@@ -1,8 +1,8 @@
 services:
-  connect:
+  connect-file:
     image: confluentinc/cp-kafka-connect:7.9.0
     volumes:
-      - ./connect-standalone.properties:/etc/kafka/connect-standalone.properties:ro
+      - ./connect-standalone-file.properties:/etc/kafka/connect-standalone.properties:ro
       - ./alert-source.properties:/etc/kafka/alert-source.properties:ro
       - ./alert-sink.properties:/etc/kafka/alert-sink.properties:ro
       - ./connect-data:/data

@@ -1,6 +1,19 @@
 # kafka-tutorials
 
-pocs for learning kafka - main source Kafka In Action book from Manning
+pocs for learning kafka - main source: Kafka In Action book from Manning
+
+> **Note on topic creation:** creating a topic is optional here. `docker-compose.yaml` does not turn off
+> auto-creation, so a topic will be created dynamically, the first time it is used. But the catch is an auto-created topic gets the broker
+> defaults (1 partition, 1 replica), so it is unavailable whenever the broker holding it is down.
+> To try out partitions and replication, create the topic yourself before using it:
+>
+> ```bash
+> docker exec broker1 kafka-topics --create --bootstrap-server broker1:29092 \
+>   --topic <topic-name> --partitions 3 --replication-factor 3
+> ```
+>
+> With more than one partition, ordering is only guaranteed within a partition.
+> Topics are lost on `down -v`, so create them again after that.
 
 go to project folder and execute these commands
 
@@ -124,7 +137,7 @@ docker exec broker1 kafka-topics \
 
 ### Configuration files
 
-`connect-standalone.properties` (worker settings)
+`connect-standalone-file.properties` (worker settings)
 
 ```properties
 bootstrap.servers=broker1:29092,broker2:29093,broker3:29094
@@ -161,7 +174,7 @@ docker-compose -f docker-compose-connect-file.yaml up -d
 ```
 
 Both compose files are in the same folder, so Compose gives them the same project
-name and network, and `connect` can reach `broker1:29092`. Compose may warn about
+name and network, and `connect-file` can reach `broker1:29092`. Compose may warn about
 orphan containers (the brokers etc.).Ignore them. Do not add `--remove-orphans`, it removes them.
 
 Note on docker-compose-connect-file.yaml\
@@ -215,3 +228,4 @@ read from the topic and write to target
 
 If you are running sink connector, then there is no need to start consumer to
 check the topic messages. They all will automatically appear in sink text file
+
